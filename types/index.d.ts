@@ -28,6 +28,8 @@ export type Link = { status: LinkStatus; checkedAt: number | null }
 // milliseconds since the epoch.
 export type NoticeLevel = 'info' | 'warn' | 'error'
 export type Notice = { level: NoticeLevel; text: string; at: number }
+// On, off, or null: the scope does not decide, and a wider one does.
+export type Switch = boolean | null
 
 declare module 'claude-code' {
   interface PluginState {
@@ -42,6 +44,8 @@ declare module 'claude-code' {
       'notices.log': Shaped<Notice[]>
       // When the person last opened the log: later notices are unread.
       'notices.seenAt': Shaped<number>
+      // Whether this session shows notices as toasts.
+      'notices.toasts': Shaped<Switch>
     }
   }
 }

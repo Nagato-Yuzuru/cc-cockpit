@@ -8,5 +8,13 @@
     "name": "Nagato Yuzuru"
   },
   "license": "WTFPL",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "toasts": {
+      "type": "boolean",
+      "title": "Show notices as toasts",
+      "description": "Off: notices go only into the log that the bell shows.",
+      "default": true
+    }
+  }
 }
