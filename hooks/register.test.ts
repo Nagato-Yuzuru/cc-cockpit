@@ -79,3 +79,11 @@ test('a segment that fails to read its state leaves the band to the others', asy
     expect(await segmentsOn($, surface)).toEqual(EVERY_SEGMENT.filter(segment => !segment.startsWith('cache')))
   }
 })
+
+test('a feature whose flag is off is not installed, and the others draw', { options: { contextMeter: false } }, async ($, on) => {
+  await feedEveryFeature($, on)
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    expect(await segmentsOn($, surface)).toEqual(EVERY_SEGMENT.filter(segment => !segment.startsWith('ctx')))
+  }
+})

@@ -22,12 +22,15 @@ const sessionSwitch = atom({ plugin: 'cockpit', key: 'notices.toasts' } as const
 // A toast takes no color, and an emoji keeps its own.
 export const EMOJI: Record<NoticeLevel, string> = { info: '🔵', warn: '🟡', error: '🔴' }
 
-// The global switch is the `toasts` option. A change to an option reloads the
-// module and runs `register` again, so this variable cannot be older than it.
+// The `notices` and `toasts` options; `toasts` is the global switch. A change
+// to an option reloads the module and runs `register` again, so these
+// variables cannot be older than the options.
+let isOn = true
 let globalSwitch = true
 
-export function setGlobalSwitch(value: boolean): void {
-  globalSwitch = value
+export function configureNotices(options: { isOn: boolean; globalSwitch: boolean }): void {
+  isOn = options.isOn
+  globalSwitch = options.globalSwitch
 }
 
 const projectKey = (root: string) => `notices.toasts:${root}`
@@ -60,7 +63,10 @@ export async function writeSwitch($: EngineInterface, scope: 'session' | 'projec
 //
 // One function, the level a value: the engine loads a call that passes `$` to
 // a plain function, and refuses one through a member (`notify.warn($)`).
+//
+// With the `notices` option off, it tells nothing and logs nothing.
 export async function notify($: EngineInterface, level: NoticeLevel, text: string): Promise<void> {
+  if (!isOn) return
   const switches = await readSwitches($).catch(() => ({ session: null, project: null, global: globalSwitch }))
   if (isToasting(switches)) $.ui.toast(`${EMOJI[level]} ${text}`, { timeoutMs: TOAST_MS })
   try {
