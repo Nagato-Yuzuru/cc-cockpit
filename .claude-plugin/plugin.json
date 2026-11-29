@@ -8,5 +8,49 @@
     "name": "Nagato Yuzuru"
   },
   "license": "WTFPL",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "contextMeter": {
+      "type": "boolean",
+      "title": "Context meter",
+      "description": "The context window fill above the prompt.",
+      "default": true
+    },
+    "cacheHit": {
+      "type": "boolean",
+      "title": "Cache hit rate",
+      "description": "The prompt cache hit rate above the prompt.",
+      "default": true
+    },
+    "o11yLink": {
+      "type": "boolean",
+      "title": "Telemetry link",
+      "description": "Whether the OTLP receiver takes the records, in the footer.",
+      "default": true
+    },
+    "agentRow": {
+      "type": "boolean",
+      "title": "Agent row",
+      "description": "The model, effort, cost and context share on each agent row.",
+      "default": true
+    },
+    "outsideWrites": {
+      "type": "boolean",
+      "title": "Outside writes",
+      "description": "A notice when a file tool targets a path outside the workspace. Needs Notices.",
+      "default": true
+    },
+    "notices": {
+      "type": "boolean",
+      "title": "Notices",
+      "description": "Toasts, the bell and /notify.",
+      "default": true
+    },
+    "toasts": {
+      "type": "boolean",
+      "title": "Show notices as toasts",
+      "description": "Off: notices go only into the log that the bell shows.",
+      "default": true
+    }
+  }
 }

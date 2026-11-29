@@ -8,11 +8,11 @@ The engine supplies the event chain, the state store, and the drawing surface. D
 
 ### Organize by feature
 
-A feature is one interface part, for example the context window meter. Each feature has its own directory. A change to one feature touches one directory. To remove a feature, delete its directory and its line in `register.tsx`.
+A feature is one interface part, for example the context window meter. Each feature has its own directory. A change to one feature touches one directory. Each feature has a boolean `userConfig` field in `.claude-plugin/plugin.json`, with the feature's name in camelCase. `register.tsx` installs the feature only when the field is on, so the person can turn it on or off in `/config`. To remove a feature, delete its directory, its line in `register.tsx`, and its field.
 
 ```
 hooks/
-  register.tsx          # lists the features; no logic
+  register.tsx          # lists the features and their flags; no other logic
   features/<name>/
     core.ts             # pure calculation: event input -> model
     view.tsx            # model -> tree; no calculation
