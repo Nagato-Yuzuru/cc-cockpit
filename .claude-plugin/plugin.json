@@ -37,14 +37,14 @@
     "outsideWrites": {
       "type": "boolean",
       "title": "Outside writes",
-      "description": "A notice when a file tool targets a path outside the workspace. Needs Notices.",
-      "default": true
+      "description": "A notice when a file tool targets a path outside the workspace. Needs Notices. Off by default, as Notices is.",
+      "default": false
     },
     "notices": {
       "type": "boolean",
       "title": "Notices",
-      "description": "Toasts, the bell and /notify.",
-      "default": true
+      "description": "Toasts, the bell and /notify. Off by default: a click on a toast cannot yet mark a notice read.",
+      "default": false
     },
     "toasts": {
       "type": "boolean",

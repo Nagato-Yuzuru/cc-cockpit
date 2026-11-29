@@ -1,5 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+// Notices and outside writes are off by default.
+const ON = { options: { notices: true, outsideWrites: true } }
+
 const BAND = {
   plugin: 'cockpit',
   component: 'AbovePrompt',
@@ -14,7 +17,7 @@ const BAND = {
   },
 } as const
 
-test('the bell ignores an earlier log, counts unread notices, and a press replays them as read', async ($, on) => {
+test('the bell ignores an earlier log, counts unread notices, and a press replays them as read', ON, async ($, on) => {
   // An earlier version stored the log as plain strings, without a shape tag.
   let isSeeded = true
   on('state.get', { key: 'notices.log' }, (_, e, next) => {
@@ -57,30 +60,34 @@ test('the bell ignores an earlier log, counts unread notices, and a press replay
   expect(await bell()).toBe('🔔')
 })
 
-test('with the toasts option off, a notice shows no toast but the bell counts it', { options: { toasts: false } }, async ($, on) => {
-  mock.clock(on, { now: 1000 })
-  mock.env(on, { HOME: '/Users/me' })
-  on('session.root', () => ({ value: '/Users/me/proj' }))
-  on('session.cwd', () => ({ value: '/Users/me/proj' }))
-  const toasts: string[] = []
-  on('ui.toast', (_, e) => {
-    toasts.push(e.text)
-    return { value: undefined }
-  })
-  on('tool.check', () => ({ decision: 'deny' }))
+test(
+  'with the toasts option off, a notice shows no toast but the bell counts it',
+  { options: { notices: true, outsideWrites: true, toasts: false } },
+  async ($, on) => {
+    mock.clock(on, { now: 1000 })
+    mock.env(on, { HOME: '/Users/me' })
+    on('session.root', () => ({ value: '/Users/me/proj' }))
+    on('session.cwd', () => ({ value: '/Users/me/proj' }))
+    const toasts: string[] = []
+    on('ui.toast', (_, e) => {
+      toasts.push(e.text)
+      return { value: undefined }
+    })
+    on('tool.check', () => ({ decision: 'deny' }))
 
-  await $.tool.check({ tool: 'Edit', input: { file_path: '/Users/me/.zshrc' }, tool_use_id: 'w1' })
-  expect(toasts).toEqual([])
+    await $.tool.check({ tool: 'Edit', input: { file_path: '/Users/me/.zshrc' }, tool_use_id: 'w1' })
+    expect(toasts).toEqual([])
 
-  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-  expect((await ui.find({ type: 'Text', text: /🔔/ }))?.text).toBe('🔔 1')
-  // A press still shows the log: the person asked for it.
-  await ui.press({ key: 'notices.open' })
-  await ui.unmount()
-  expect(toasts.length).toBe(1)
-})
+    const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect((await ui.find({ type: 'Text', text: /🔔/ }))?.text).toBe('🔔 1')
+    // A press still shows the log: the person asked for it.
+    await ui.press({ key: 'notices.open' })
+    await ui.unmount()
+    expect(toasts.length).toBe(1)
+  },
+)
 
-test('/notify turns toasts off for the session over a project switch, and reset gives the project its say', async ($, on) => {
+test('/notify turns toasts off for the session over a project switch, and reset gives the project its say', ON, async ($, on) => {
   // An earlier version could have stored another shape under the project key.
   const store = new Map<string, unknown>([['notices.toasts:/Users/me/proj', 'yes']])
   on('store.get', (_, e) => ({ value: store.get(e.key) }))
@@ -124,7 +131,7 @@ test('/notify turns toasts off for the session over a project switch, and reset 
   expect(await run('mute')).toBe('Usage: /notify [on|off|reset] [session|project|global]')
 })
 
-test('/notify off global sets the toasts option through the /config row', async ($, on) => {
+test('/notify off global sets the toasts option through the /config row', ON, async ($, on) => {
   on('session.root', () => ({ value: '/Users/me/proj' }))
   on('store.get', () => ({ value: undefined }))
   const row = {

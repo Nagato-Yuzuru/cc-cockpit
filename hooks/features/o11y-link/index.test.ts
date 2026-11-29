@@ -3,6 +3,9 @@ import type { Engine } from 'claude-code/testing'
 
 import { PROBE_EVERY_MS, PROBE_TIMEOUT_MS } from './core.ts'
 
+// Notices are off by default.
+const ON = { options: { notices: true } }
+
 // What the footer draws about the link: the alert's text and color, and
 // whether the engine's own labels stay in the tree in front of it.
 const footerOn = async ($: Engine, surface: 'terminal' | 'desktop', modes: readonly string[] = []) => {
@@ -28,7 +31,7 @@ const OTEL = {
   OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
 }
 
-test('the footer ignores an earlier link, probes each signal endpoint, and names a break', async ($, on) => {
+test('the footer ignores an earlier link, probes each signal endpoint, and names a break', ON, async ($, on) => {
   // The v1 mod stored a status v2 no longer has.
   let isSeeded = true
   on('state.get', { key: 'o11y-link.link' }, (_, e, next) => {
