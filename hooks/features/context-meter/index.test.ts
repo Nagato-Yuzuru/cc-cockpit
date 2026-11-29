@@ -1,6 +1,9 @@
 import type { SessionUsage } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
+// Notices are off by default.
+const ON = { options: { notices: true } }
+
 const BAND = {
   plugin: 'cockpit',
   component: 'AbovePrompt',
@@ -24,7 +27,7 @@ const usageWith = (tokens: number) => ({
   } as unknown as SessionUsage,
 })
 
-test('the meter ignores an earlier reading, then shows the measured fill and tells each rise once', async ($, on) => {
+test('the meter ignores an earlier reading, then shows the measured fill and tells each rise once', ON, async ($, on) => {
   // An earlier version stored the fill as a bare number, without a shape tag.
   let isSeeded = true
   on('state.get', { key: 'context-meter.reading' }, (_, e, next) => (isSeeded ? { value: { value: 42, version: 1 } } : next(e)))
@@ -60,7 +63,7 @@ test('the meter ignores an earlier reading, then shows the measured fill and tel
   expect(toasts).toHaveLength(1)
 })
 
-test('with auto-compact off, the meter measures against the window', async ($, on) => {
+test('with auto-compact off, the meter measures against the window', ON, async ($, on) => {
   on('session.usage', () => ({
     value: {
       startedAt: 0,

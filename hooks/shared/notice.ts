@@ -25,7 +25,7 @@ export const EMOJI: Record<NoticeLevel, string> = { info: '🔵', warn: '🟡', 
 // The `notices` and `toasts` options; `toasts` is the global switch. A change
 // to an option reloads the module and runs `register` again, so these
 // variables cannot be older than the options.
-let isOn = true
+let isOn = false
 let globalSwitch = true
 
 export function configureNotices(options: { isOn: boolean; globalSwitch: boolean }): void {
