@@ -31,6 +31,10 @@ export type Notice = { level: NoticeLevel; text: string; at: number }
 // On, off, or null: the scope does not decide, and a wider one does.
 export type Switch = boolean | null
 
+// compact-transcript: the tool calls whose full result the ctrl+o transcript
+// shows, by `tool_use_id`.
+export type Expanded = string[]
+
 declare module 'claude-code' {
   interface PluginState {
     cockpit: {
@@ -46,6 +50,7 @@ declare module 'claude-code' {
       'notices.seenAt': Shaped<number>
       // Whether this session shows notices as toasts.
       'notices.toasts': Shaped<Switch>
+      'compact-transcript.expanded': Shaped<Expanded>
     }
   }
 }
