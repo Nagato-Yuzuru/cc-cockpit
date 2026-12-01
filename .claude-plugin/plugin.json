@@ -40,6 +40,12 @@
       "description": "A notice when a file tool targets a path outside the workspace. Needs Notices. Off by default, as Notices is.",
       "default": false
     },
+    "compactTranscript": {
+      "type": "boolean",
+      "title": "Compact transcript",
+      "description": "In the ctrl+o transcript, each tool result is one line. Turn it off to see the full output.",
+      "default": false
+    },
     "notices": {
       "type": "boolean",
       "title": "Notices",

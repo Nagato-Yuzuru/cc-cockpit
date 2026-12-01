@@ -2,6 +2,7 @@ import type { Register } from 'claude-code'
 
 import { install as agentRow } from './features/agent-row/index.ts'
 import { install as cacheHit } from './features/cache-hit/index.ts'
+import { install as compactTranscript } from './features/compact-transcript/index.tsx'
 import { install as contextMeter } from './features/context-meter/index.ts'
 import { install as notices } from './features/notices/index.ts'
 import { install as o11yLink } from './features/o11y-link/index.ts'
@@ -20,4 +21,5 @@ export const register: Register = (on, options) => {
   if (options.agentRow === true) agentRow(on)
   if (options.outsideWrites === true) outsideWrites(on)
   if (options.notices === true) notices(on)
+  if (options.compactTranscript === true) compactTranscript(on)
 }
