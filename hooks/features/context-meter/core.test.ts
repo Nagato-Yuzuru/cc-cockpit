@@ -1,31 +1,32 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { BAR_CELLS, formatTokens, nextTold, toMeter, toReading } from './core.ts'
+import { BAR_CELLS, formatTokens, nextTold, responseTokens, toMeter, toReading } from './core.ts'
 
 describe('toReading', () => {
   test('has no reading before the first response of the window', () => {
-    expect(toReading({ window: 200_000 }, 167_000)).toBe(null)
+    expect(toReading(undefined, 200_000, 167_000)).toBe(null)
   })
 
   test('keeps the compaction threshold only when compaction is on', () => {
-    expect(toReading({ tokens: 10, window: 100 }, 80)).toEqual({ tokens: 10, window: 100, compactAt: 80 })
-    expect(toReading({ tokens: 10, window: 100 }, undefined)).toEqual({ tokens: 10, window: 100 })
+    expect(toReading(10, 100, 80)).toEqual({ tokens: 10, window: 100, compactAt: 80 })
+    expect(toReading(10, 100, undefined)).toEqual({ tokens: 10, window: 100 })
   })
 })
 
+test('responseTokens counts every input token of the response, as the status line does', () => {
+  expect(responseTokens({ input_tokens: 3, cache_creation_input_tokens: 40, cache_read_input_tokens: 500, output_tokens: 7 })).toBe(543)
+})
+
 describe('toMeter', () => {
-  test('measures the headroom to the compaction threshold', () => {
-    const meter = toMeter({ tokens: 50_000, window: 200_000, compactAt: 160_000 })
-    expect(meter.percent).toBe(25)
-    expect(meter.headroom).toBe(110_000)
-    expect(meter.isCompactOn).toBe(true)
-    expect(meter.severity).toBe('ok')
+  test('keeps the compaction threshold, capped at the window', () => {
+    expect(toMeter({ tokens: 50_000, window: 200_000, compactAt: 160_000 }).compactAt).toBe(160_000)
+    expect(toMeter({ tokens: 50_000, window: 200_000, compactAt: 300_000 }).compactAt).toBe(200_000)
+    expect(toMeter({ tokens: 50_000, window: 200_000, compactAt: 160_000 }).severity).toBe('ok')
   })
 
   test('measures against the window when compaction is off', () => {
     const meter = toMeter({ tokens: 180_000, window: 200_000 })
-    expect(meter.headroom).toBe(20_000)
-    expect(meter.isCompactOn).toBe(false)
+    expect(meter.compactAt).toBeUndefined()
     expect(meter.severity).toBe('high')
   })
 

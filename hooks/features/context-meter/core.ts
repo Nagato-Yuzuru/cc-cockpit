@@ -1,4 +1,4 @@
-import type { SessionContextUsage } from 'claude-code'
+import type { ModelUsage } from 'claude-code'
 
 import type { Reading, Severity } from '../../../types'
 
@@ -7,10 +7,8 @@ export type { Reading, Severity }
 export type Meter = {
   tokens: number
   window: number
-  percent: number
-  // Tokens left before compaction runs, or before the window is full when it is off.
-  headroom: number
-  isCompactOn: boolean
+  // The token count at which compaction runs, capped at the window; absent when it is off.
+  compactAt?: number
   severity: Severity
   bar: Bar
 }
@@ -27,27 +25,25 @@ const HIGH_AT = 0.9
 
 const ORDER: readonly Severity[] = ['ok', 'warn', 'high']
 
-export function toReading(context: SessionContextUsage, compactAt: number | undefined): Reading | null {
-  if (context.tokens === undefined || context.window <= 0) return null
-  return compactAt === undefined
-    ? { tokens: context.tokens, window: context.window }
-    : { tokens: context.tokens, window: context.window, compactAt }
+export function toReading(tokens: number | undefined, window: number, compactAt: number | undefined): Reading | null {
+  if (tokens === undefined || window <= 0) return null
+  return compactAt === undefined ? { tokens, window } : { tokens, window, compactAt }
+}
+
+// The fill one response was answered over: uncached, cache-written and
+// cache-read input together, as the status line counts it.
+export function responseTokens(usage: ModelUsage): number {
+  return usage.input_tokens + usage.cache_creation_input_tokens + usage.cache_read_input_tokens
 }
 
 export function toMeter(reading: Reading): Meter {
   const { tokens, window, compactAt } = reading
-  const limit = compactAt !== undefined && compactAt > 0 ? Math.min(compactAt, window) : window
+  const isCompactOn = compactAt !== undefined && compactAt > 0
+  const limit = isCompactOn ? Math.min(compactAt, window) : window
   const share = tokens / limit
   const severity: Severity = share >= HIGH_AT ? 'high' : share >= WARN_AT ? 'warn' : 'ok'
-  return {
-    tokens,
-    window,
-    percent: Math.round((tokens / window) * 100),
-    headroom: Math.max(0, limit - tokens),
-    isCompactOn: compactAt !== undefined,
-    severity,
-    bar: toBar(tokens, window, limit),
-  }
+  const bar = toBar(tokens, window, limit)
+  return isCompactOn ? { tokens, window, compactAt: limit, severity, bar } : { tokens, window, severity, bar }
 }
 
 // The mark takes one cell at the compaction threshold. It is left out when the

@@ -51,7 +51,7 @@ test('the meter ignores an earlier reading, then shows the measured fill and tel
   await measure()
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /^ctx/ }))?.text).toBe('ctx ███░░░░░│░ 25% of 200k · 110k to compact')
+    expect((await ui.find({ type: 'Text', text: /^ctx/ }))?.text).toBe('ctx ███░░░░░│░ 50k of 200k · compacts at 160k')
     await ui.unmount()
   }
   expect(toasts).toEqual([])
@@ -83,8 +83,54 @@ test('with auto-compact off, the meter measures against the window', ON, async (
   // At 160k compaction this fill would be 94% of the limit, with a mark on the bar.
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface })
-    expect((await ui.find({ type: 'Text', text: /^ctx/ }))?.text).toBe('ctx ████████░░ 75% of 200k · 50k left')
+    expect((await ui.find({ type: 'Text', text: /^ctx/ }))?.text).toBe('ctx ████████░░ 150k of 200k · auto-compact off')
     await ui.unmount()
   }
   expect(toasts).toEqual(['🟡 Context is 75% of the way to its limit'])
+})
+
+test('each response of the main loop moves the fill within a turn, and a subagent response does not', ON, async ($, on) => {
+  let breakdowns = 0
+  on('session.usage', () => (breakdowns++, usageWith(0)))
+  // The engine below answers each request with this fill.
+  let cacheRead = 80_000
+  // A turn.step hook must be a generator. This stub gives the whole response and no chunks.
+  // oxlint-disable-next-line require-yield
+  on('turn.step', async function* (_, e) {
+    return {
+      turnId: e.turnId,
+      index: e.index,
+      answer: '',
+      toolUses: [],
+      stopReason: 'tool_use',
+      usage: { input_tokens: 1_000, cache_creation_input_tokens: 0, cache_read_input_tokens: cacheRead, output_tokens: 10, model: 'm' },
+    }
+  })
+  const step = async (index: number, agentId?: string) => {
+    const stream = $.turn.step({ turnId: 't', index, model: 'm', messageCount: 1, ...(agentId === undefined ? {} : { agentId }) })
+    let chunk = await stream.next()
+    while (chunk.done !== true) chunk = await stream.next()
+    return chunk.value
+  }
+  const text = async () => {
+    const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    const found = (await ui.find({ type: 'Text', text: /^ctx/ }))?.text
+    await ui.unmount()
+    return found
+  }
+
+  // The hook passes the response on.
+  expect((await step(0)).index).toBe(0)
+  expect(await text()).toBe('ctx ████░░░░│░ 81k of 200k · compacts at 160k')
+  // Only the first response asks for a breakdown, because there is no reading yet.
+  expect(breakdowns).toBe(1)
+
+  cacheRead = 120_000
+  await step(1)
+  expect(await text()).toBe('ctx ██████░░│░ 121k of 200k · compacts at 160k')
+  expect(breakdowns).toBe(1)
+
+  cacheRead = 10_000
+  await step(0, 'agent-1')
+  expect(await text()).toBe('ctx ██████░░│░ 121k of 200k · compacts at 160k')
 })

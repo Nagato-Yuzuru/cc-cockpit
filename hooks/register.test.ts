@@ -55,7 +55,7 @@ const feedEveryFeature = async ($: Engine, on: On) => {
   await $.turn.complete(turn)
 }
 
-const EVERY_SEGMENT = ['ctx ███░░░░░░░ 25% of 200k · 150k left', 'cache 75% · session 75%']
+const EVERY_SEGMENT = ['ctx ███░░░░░░░ 50k of 200k · auto-compact off', 'cache 75% · session 75%']
 
 test('the band draws the segments in register order, and none while a survey shows', async ($, on) => {
   await feedEveryFeature($, on)
