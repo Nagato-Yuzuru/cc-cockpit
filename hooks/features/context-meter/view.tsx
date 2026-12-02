@@ -9,7 +9,7 @@ const COLOR: Record<Severity, 'success' | 'warning' | 'error'> = { ok: 'success'
 // breaks it inside.
 export function view({ Text }: Ui, meter: Meter): RenderElement {
   const { bar } = meter
-  const limit = meter.isCompactOn ? 'to compact' : 'left'
+  const compaction = meter.compactAt === undefined ? 'auto-compact off' : `compacts at ${formatTokens(meter.compactAt)}`
   return (
     <Text>
       <Text dimColor>ctx </Text>
@@ -17,8 +17,8 @@ export function view({ Text }: Ui, meter: Meter): RenderElement {
       <Text color="subtle">{'░'.repeat(bar.free)}</Text>
       {bar.hasMark ? <Text color="warning">│</Text> : null}
       <Text color="subtle">{'░'.repeat(bar.beyond)}</Text>
-      {` ${meter.percent}% of ${formatTokens(meter.window)}`}
-      <Text dimColor>{` · ${formatTokens(meter.headroom)} ${limit}`}</Text>
+      {` ${formatTokens(meter.tokens)} of ${formatTokens(meter.window)}`}
+      <Text dimColor>{` · ${compaction}`}</Text>
     </Text>
   )
 }

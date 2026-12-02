@@ -1,8 +1,9 @@
 // The $.state contract. The engine reads this file alone, so it imports nothing:
 // each feature's core imports the stored types from here.
 
-// context-meter: what the engine measured after the last response, and the
-// token count at which automatic compaction runs (absent when it is off).
+// context-meter: the fill of the last response of the main loop, and the
+// window and the token count at which automatic compaction runs (absent when
+// it is off), as the engine measured them after the last turn.
 export type Reading = { tokens: number; window: number; compactAt?: number }
 export type Severity = 'ok' | 'warn' | 'high'
 
