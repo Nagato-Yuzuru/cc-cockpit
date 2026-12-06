@@ -15,7 +15,7 @@
     "verify": "pnpm check && pnpm validate && pnpm test"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.332",
+    "@anthropic-ai/claude-code": "2.1.337",
     "@types/node": "26.6.11",
     "vite-plus": "1.8.0"
   }
