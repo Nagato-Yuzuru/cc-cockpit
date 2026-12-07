@@ -1,0 +1,6 @@
+{
+  "name": "cc-cockpit",
+  "owner": { "name": "Nagato Yuzuru" },
+  "description": "Personal Claude Code mods. Each mod loads as its own plugin, so an error in one mod does not stop the others.",
+  "plugins": [{ "name": "cockpit", "source": "./plugins/cockpit" }]
+}

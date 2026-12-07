@@ -1,6 +1,14 @@
 # cc-cockpit
 
-cockpit is a Claude Code mod for one user. It uses the function hooks API, which is early access. Load the `plugin-authoring` skill before you change a hook.
+This repository holds Claude Code mods for one user. They use the function hooks API, which is early access. Load the `plugin-authoring` skill before you change a hook.
+
+## Plugins
+
+The repository is a plugin marketplace (`.claude-plugin/marketplace.json`). Each mod is one plugin in `plugins/<name>/`, with its own manifest and hooks module. The engine loads each module separately, so a module that does not load stops only its own plugin. Keep a mod that can fail on its own in its own plugin.
+
+- A plugin does not import from another plugin or from a path outside its directory. The engine copies each plugin into a cache, and it does not copy files outside the plugin directory.
+- The toolchain, CI, and dependency updates are shared at the repository root. A new plugin needs a line in `marketplace.json` and a reference in the root `tsconfig.json`. Its tsconfig extends `tsconfig.base.json`.
+- The paths below are relative to a plugin directory.
 
 ## Architecture
 

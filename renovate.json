@@ -8,7 +8,7 @@
   },
   "packageRules": [
     {
-      "description": "The engine floor in hooks/core/version.ts tracks the newest release.",
+      "description": "The engines floor in plugins/*/.claude-plugin/plugin.json can require the newest release.",
       "matchPackageNames": ["@anthropic-ai/claude-code"],
       "minimumReleaseAge": "0 days"
     },

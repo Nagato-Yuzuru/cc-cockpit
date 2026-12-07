@@ -1,16 +1,19 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'vite-plus'
 
-// The engine writes its types into .claude-plugin/types/ when an interactive
-// session loads the mod. Without them (CI, a fresh clone), type-aware rules
-// and the type check would fail on every import of 'claude-code', so they run
-// only where the types exist.
-const hasEngineTypes = existsSync('.claude-plugin/types/claude-code/index.d.ts')
+// The engine writes its types into each plugin's .claude-plugin/types/ when an
+// interactive session loads the plugin. Without them (CI, a fresh clone),
+// type-aware rules and the type check would fail on every import of
+// 'claude-code', so they run only where every plugin has its types.
+const plugins = readdirSync('plugins')
+const hasEngineTypes = plugins.every(p => existsSync(`plugins/${p}/.claude-plugin/types/claude-code/index.d.ts`))
 if (!hasEngineTypes) {
-  console.warn('No engine types in .claude-plugin/types/: type-aware lint and the type check are off. Run pnpm dev once to get them.')
+  console.warn(
+    'No engine types in plugins/*/.claude-plugin/types/: type-aware lint and the type check are off. Run pnpm dev once to get them.',
+  )
 }
 
-const generated = ['.claude-plugin/types/']
+const generated = ['plugins/*/.claude-plugin/types/']
 
 export default defineConfig({
   lint: {
@@ -60,7 +63,7 @@ export default defineConfig({
       {
         // A feature reads shared code, never another feature, so a feature
         // can be deleted with its directory.
-        files: ['hooks/features/**'],
+        files: ['plugins/*/hooks/features/**'],
         rules: {
           'typescript/no-restricted-imports': [
             'error',
@@ -74,7 +77,7 @@ export default defineConfig({
       },
       {
         // Shared code does not depend on a feature.
-        files: ['hooks/shared/**'],
+        files: ['plugins/*/hooks/shared/**'],
         rules: {
           'typescript/no-restricted-imports': [
             'error',
@@ -85,7 +88,7 @@ export default defineConfig({
       {
         // The core is pure: it reads no view code,
         // and it reaches the engine only through types.
-        files: ['hooks/features/*/core.ts'],
+        files: ['plugins/*/hooks/features/*/core.ts'],
         rules: {
           'typescript/no-restricted-imports': [
             'error',
@@ -103,7 +106,7 @@ export default defineConfig({
       },
       {
         // The engine's console is not a standard one; the mod logs with $.ui.log.
-        files: ['hooks/**'],
+        files: ['plugins/*/hooks/**'],
         rules: { 'no-console': 'error' },
       },
       {
