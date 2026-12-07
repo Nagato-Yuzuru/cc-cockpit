@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "./tsconfig.mod.json" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./plugins/cockpit" }, { "path": "./tsconfig.node.json" }]
 }

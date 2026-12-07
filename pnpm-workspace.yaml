@@ -5,7 +5,7 @@ minimumReleaseAge: 10080
 minimumReleaseAgeStrict: false
 minimumReleaseAgeExclude:
   # CI tests the mod on this engine, and the engines floor in
-  # .claude-plugin/plugin.json can require the newest release.
+  # plugins/*/.claude-plugin/plugin.json can require the newest release.
   - '@anthropic-ai/claude-code'
   - '@anthropic-ai/claude-code-*'
   # vite-plus 1.7.0 and the releases it pulls in. Its type-aware lint does not
