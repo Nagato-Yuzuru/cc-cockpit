@@ -1,0 +1,11 @@
+{
+  "name": "word-keys",
+  "description": "zsh word keys in the prompt box (ctrl+w, alt+backspace/b/f/d). $WORDCHARS sets the word boundaries, and a dictionary splits CJK and Thai text.",
+  "engines": {
+    "claude-code": ">=2.1.326"
+  },
+  "author": {
+    "name": "Nagato Yuzuru"
+  },
+  "license": "WTFPL"
+}
