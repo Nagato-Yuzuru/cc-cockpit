@@ -88,7 +88,7 @@ export default defineConfig({
       {
         // The core is pure: it reads no view code,
         // and it reaches the engine only through types.
-        files: ['plugins/*/hooks/features/*/core.ts'],
+        files: ['plugins/*/hooks/features/*/core.ts', 'plugins/*/hooks/core.ts'],
         rules: {
           'typescript/no-restricted-imports': [
             'error',
