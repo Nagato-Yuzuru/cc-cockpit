@@ -16,7 +16,7 @@
     "e2e": "uv run e2e/word-keys-flicker.py"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.353",
+    "@anthropic-ai/claude-code": "2.1.358",
     "@types/node": "26.6.12",
     "vite-plus": "1.10.0"
   }
